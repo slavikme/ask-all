@@ -30,7 +30,13 @@ enum Screenshots {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("askall-screens-\(UUID().uuidString)")
         let store = try SettingsStore(paths: AppPaths(root: root))
         try store.update(change)
-        let model = AppModel(store: store)
+        // Empty stand-ins, so the pictures don't depend on which tools this Mac has.
+        let tools = root.appendingPathComponent("bin")
+        try FileManager.default.createDirectory(at: tools, withIntermediateDirectories: true)
+        for name in ProviderKind.allCases.compactMap(\.toolName) {
+            FileManager.default.createFile(atPath: tools.appendingPathComponent(name).path, contents: nil, attributes: [.posixPermissions: 0o755])
+        }
+        let model = AppModel(store: store, engine: ProviderEngine(paths: store.paths, locator: ToolLocator(searchFolders: [tools.path])))
         model.stage([], readiness: [
             "claude": .ready("Signed in with Claude Code"), "chatgpt": .ready("Shows the website. You sign in there."),
             "codex": .notInstalled, "grok": .signedOut, "llama": .notRunning,
@@ -69,12 +75,15 @@ enum Screenshots {
             thread(.claude, [question, ChatMessage(role: .assistant, text: Sample.long, seconds: 4.2)]),
             thread(ProviderConfig.chatGPTCodex, [question, ChatMessage(role: .assistant, text: Sample.table, seconds: 6.8), followUp,
                                                  ChatMessage(role: .assistant, text: "Use `debounce(for:scheduler:)` on the publisher.", seconds: 3.1)]),
-            thread(.grok, [question, ChatMessage(role: .assistant, text: "Cancel the previous task before you start a new", seconds: 2, stopped: true)]),
+            thread(.grok, [question, ChatMessage(role: .assistant, text: Sample.short, seconds: 2.7)]),
         ])
         try await panel("04-answers", answers, 1364, 860)
 
         let busy = try makeModel()
         busy.stage([ProviderConfig.claude, .grok, .llama].enumerated().map { index, provider in
+            if provider.kind == .grok {  // One the user has stopped.
+                return thread(provider, [question, ChatMessage(role: .assistant, text: "There are a few ways to do this. The simplest one is", seconds: 2, stopped: true)])
+            }
             let working = thread(provider, [question, ChatMessage(role: .assistant, text: index == 0 ? "Wait a moment after each keystroke, and **cancel the previous" : "")])
             working.pretendToRun(thinking: index > 0)
             return working
@@ -84,7 +93,7 @@ enum Screenshots {
         let failures = try makeModel()
         let page = ThreadModel(provider: .chatGPTPage)
         page.messages = [question]
-        page.page = PageController(url: URL(string: "https://localhost:1/"))
+        page.page = PageController(url: URL(string: "https://chat.invalid/"))
         page.pageFollowUp = "And with Combine?"
         var custom = ProviderConfig(id: "script", name: "My Script", kind: .command, enabled: true, color: "#3E8E7E", executable: "~/bin/ask", arguments: ["{prompt}"])
         custom.enabled = true
@@ -101,8 +110,8 @@ enum Screenshots {
 
         let many = try makeModel { settings in
             settings.providers = (0..<9).map { index in
-                ProviderConfig(id: "p\(index)", name: ["Claude", "ChatGPT", "Grok", "Llama", "Mistral", "Qwen", "DeepSeek", "Gemma", "A provider with a very long name"][index],
-                               kind: .ollama, enabled: true, color: ["#D97757", "#10A37F", "#5B6CFF", "#B45CD6", "#E2832B", "#2F9BD8", "#4263EB", "#2B8A6E", "#8A6E2B"][index])
+                ProviderConfig(id: "p\(index)", name: ["Llama", "Mistral", "Qwen", "DeepSeek", "Gemma", "Phi", "Granite", "OLMo", "A provider with a very long name"][index],
+                               kind: .ollama, enabled: true, color: ["#D97757", "#10A37F", "#5B6CFF", "#B45CD6", "#E2832B", "#2F9BD8", "#4263EB", "#2B8A6E", "#8A6E2B"][index], model: "example")
             }
         }
         many.stage(many.providers.map { thread($0, [ChatMessage(role: .user, text: Sample.hebrewQuestion), ChatMessage(role: .assistant, text: Sample.hebrew, seconds: 5)]) })
@@ -201,6 +210,22 @@ enum Screenshots {
         ---
 
         If results can arrive out of order, compare the query again before you show them. This line is here to make the answer long enough to scroll, which is the normal case for a real question.
+        """
+        static let short = """
+        Give SwiftUI the text as an ID and let it do the cancelling:
+
+        ```swift
+        .task(id: query) {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            await model.search(query)
+        }
+        ```
+
+        Every change to `query` cancels the running task and starts a new one, so there is **nothing to store** and nothing to clean up.
+
+        - Leaving the screen cancels it too.
+        - An empty field can return early.
         """
         static let table = """
         There are three common ways:

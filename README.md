@@ -35,7 +35,7 @@ own app.
 
 ### A prompt over any app
 
-One shortcut opens it, over full-screen apps too, and Esc puts you back where you were.
+One shortcut opens it wherever you are, and Esc puts you back where you were.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/01-prompt-dark.png">

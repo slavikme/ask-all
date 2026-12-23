@@ -4,7 +4,7 @@ AskAll is an AppKit app with SwiftUI views, written in Swift 6 mode with no thir
 page is the map. [DESIGN.md](DESIGN.md) has the reasons behind it.
 
 ```mermaid
-flowchart LR
+flowchart TD
   subgraph App [Sources/App]
     Prompt[PromptField] --> AppModel
     AppModel --> Thread[ThreadModel, one per card]
