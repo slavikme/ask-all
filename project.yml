@@ -1,0 +1,43 @@
+name: AskAll
+options:
+  deploymentTarget: { macOS: "26.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    # To rename the app, change these three lines.
+    APP_DISPLAY_NAME: AskAll
+    APP_URL_SCHEME: askall
+    APP_BUNDLE_ID: local.askall.app
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEAD_CODE_STRIPPING: YES
+targets:
+  AskAll:
+    type: application
+    platform: macOS
+    sources: [Sources/Core, Sources/App, Resources/Assets.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        PRODUCT_NAME: $(APP_DISPLAY_NAME)
+        PRODUCT_MODULE_NAME: AskAll
+        INFOPLIST_FILE: Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  AskAllTests:
+    type: bundle.unit-test
+    platform: macOS
+    # Core is compiled into the tests directly, so they run without launching the app.
+    sources: [Sources/Core, Tests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  AskAll:
+    build: { targets: { AskAll: all, AskAllTests: [test] } }
+    test: { targets: [AskAllTests] }
