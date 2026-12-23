@@ -93,6 +93,11 @@ import Testing
     @Test func hiddenCharactersAreShown() {
         let summary = command("x", "echo", arguments: ["safe\u{202E}\u{200B}\n"]).approvalSummary
         #expect(summary?.contains("\\u{202e}\\u{200b}\\u{a}") == true)
+        var provider = ProviderConfig.claude
+        provider.executable = "/tmp/a\u{202E}b"
+        provider.environment = ["A": "1\nSets: B=2", "C": "3"]
+        #expect(provider.approvalSummary?.components(separatedBy: "\n").count == 3)
+        #expect(provider.approvalSummary?.contains("\u{202E}") == false)
     }
 }
 

@@ -12,17 +12,17 @@ extension ProviderConfig {
             if let followUpArguments {
                 lines.append("Follow-ups run: " + Self.display([executable ?? ""] + followUpArguments))
             }
-            if let continueURL { lines.append("Continue opens: \(continueURL)") }
+            if let continueURL { lines.append("Continue opens: " + Self.display([continueURL])) }
         case .page:
-            if url != Self.chatGPTURL { lines.append("Sends your prompt to: \(url ?? "")") }
+            if url != Self.chatGPTURL { lines.append("Sends your prompt to: " + Self.display([url ?? ""])) }
         case .ollama:
-            if let url, !Self.isLocal(url) { lines.append("Sends your prompt to: \(url)") }
+            if let url, !Self.isLocal(url) { lines.append("Sends your prompt to: " + Self.display([url])) }
         case .claude, .grok, .codex:
-            if let executable { lines.append("Runs: \(executable) instead of the \(kind.toolName ?? "") found on this Mac") }
+            if let executable { lines.append("Runs: \(Self.display([executable])) instead of the \(kind.toolName ?? "") found on this Mac") }
             if let extraArguments, !extraArguments.isEmpty { lines.append("Adds options: " + Self.display(extraArguments)) }
         }
         if let environment, !environment.isEmpty {
-            lines.append("Sets: " + environment.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ", "))
+            lines += environment.sorted { $0.key < $1.key }.map { "Sets: " + Self.display(["\($0.key)=\($0.value)"]) }
         }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }

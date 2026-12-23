@@ -114,6 +114,7 @@ struct ProviderEngine: Sendable {
         let (data, _) = try await session.data(for: request)
         let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         return (object?["models"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }
+            .filter(ProviderConfig.isModelName)
     }
 
     // MARK: Status
@@ -123,7 +124,9 @@ struct ProviderEngine: Sendable {
     }
 
     /// Asks each tool about itself. Credential files are never opened, and account details in the reply are dropped.
-    func readiness(of provider: ProviderConfig) async -> Readiness {
+    func readiness(of provider: ProviderConfig, approved: Bool) async -> Readiness {
+        // Nothing is run or contacted until the user has allowed it.
+        guard approved || provider.approvalSummary == nil else { return .unknown("Waiting for your approval") }
         switch provider.kind {
         case .page: return .ready("Shows the website. You sign in there.")
         case .command:
@@ -137,8 +140,6 @@ struct ProviderEngine: Sendable {
             return .ready("Runs on this Mac with \(first)")
         case .claude, .grok, .codex:
             guard let tool = locator.locate(provider.executable ?? provider.kind.toolName!) else { return .notInstalled }
-            // A replaced tool isn't run at all until the user has allowed it.
-            if provider.approvalSummary != nil { return .unknown("Installed") }
             let arguments = switch provider.kind {
             case .claude: ["auth", "status"]
             case .grok: ["models"]

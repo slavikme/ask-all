@@ -17,12 +17,16 @@ struct Handoff: Equatable, Sendable {
     var copiesConversation = false
 
     static func plan(for provider: ProviderConfig, session: String?, pageURL: URL?, firstPrompt: String?,
-                     model: String? = nil, builder: InvocationBuilder) -> Handoff {
+                     model: String? = nil, approved: Bool, builder: InvocationBuilder) -> Handoff {
         let tool = builder.locator.locate(provider.executable ?? provider.kind.toolName ?? "")
         // Session IDs come from a tool's output. Only a plain UUID is ever put into a command.
         let id = session.flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
         func unavailable(_ label: String, _ reason: String) -> Handoff {
             Handoff(label: label, explanation: reason, step: .unavailable)
+        }
+
+        guard approved || provider.approvalSummary == nil else {
+            return unavailable("Continue in app", "Allow this provider in Settings first.")
         }
 
         switch provider.kind {
@@ -65,7 +69,8 @@ struct Handoff: Equatable, Sendable {
     }
 
     /// The tool's own sign-in, in Terminal, where the user completes it.
-    static func signIn(_ provider: ProviderConfig, builder: InvocationBuilder) -> String? {
+    static func signIn(_ provider: ProviderConfig, approved: Bool, builder: InvocationBuilder) -> String? {
+        guard approved || provider.approvalSummary == nil else { return nil }
         guard let tool = builder.locator.locate(provider.executable ?? provider.kind.toolName ?? "") else { return nil }
         switch provider.kind {
         case .claude: return script([tool.path, "auth", "login"], folder: builder.workspace)

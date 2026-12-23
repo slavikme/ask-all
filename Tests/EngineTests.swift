@@ -223,6 +223,16 @@ import Testing
         #expect(outcome.failure?.kind == .notRunning && outcome.failure?.action == .startOllama)
     }
 
+    @Test func statusChecksWaitForApproval() async throws {
+        let sandbox = try Sandbox()
+        let tool = try sandbox.tool("fake", "touch \"\(sandbox.root.path)/ran\"")
+        var provider = ProviderConfig.claude
+        provider.executable = tool.path
+        #expect(await sandbox.engine.readiness(of: provider, approved: false) == .unknown("Waiting for your approval"))
+        #expect(sandbox.read("ran") == nil)
+        #expect(!ProviderConfig.isModelName("x; rm -rf ~") && ProviderConfig.isModelName("hf.co/a/b:Q4_K_M"))
+    }
+
     @Test func statusReadsOnlyWhetherYouAreSignedIn() {
         #expect(ProviderEngine.readStatus(.claude, output: #"{"loggedIn":true,"email":"someone@example.com"}"#, exitCode: 0) == .ready("Signed in with Claude Code"))
         #expect(ProviderEngine.readStatus(.claude, output: #"{"loggedIn":false}"#, exitCode: 1) == .signedOut)

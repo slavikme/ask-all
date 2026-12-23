@@ -110,8 +110,8 @@ import Testing
         for name in ["claude", "grok", "codex", "ollama"] { try sandbox.tool(name, "true") }
         let builder = sandbox.engine.builder
         let id = UUID().uuidString.lowercased()
-        func plan(_ provider: ProviderConfig, _ session: String?, page: URL? = nil) -> Handoff {
-            Handoff.plan(for: provider, session: session, pageURL: page, firstPrompt: "a&b", model: "llama3.2", builder: builder)
+        func plan(_ provider: ProviderConfig, _ session: String?, page: URL? = nil, approved: Bool = true) -> Handoff {
+            Handoff.plan(for: provider, session: session, pageURL: page, firstPrompt: "a&b", model: "llama3.2", approved: approved, builder: builder)
         }
         guard case .run(let run) = plan(.claude, id).step else { Issue.record("claude"); return }
         #expect(run.arguments == ["--desktop", "--resume", id])
@@ -123,6 +123,12 @@ import Testing
         #expect(plan(.llama, nil).copiesConversation)
         let page = URL(string: "https://chatgpt.com/c/1")!
         #expect(plan(.chatGPTPage, nil, page: page).step == .open(page))
+        // A replaced tool must not run through a side door before it is approved.
+        var replaced = ProviderConfig.claude
+        replaced.executable = sandbox.bin.appendingPathComponent("claude").path
+        #expect(plan(replaced, id, approved: false).step == .unavailable)
+        #expect(Handoff.signIn(replaced, approved: false, builder: builder) == nil)
+        #expect(Handoff.signIn(.claude, approved: false, builder: builder) != nil)
         var custom = command("x", "echo")
         #expect(plan(custom, id).step == .unavailable)
         custom.continueURL = "https://example.com/?q={prompt}"

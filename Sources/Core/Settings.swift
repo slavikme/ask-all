@@ -15,7 +15,7 @@ enum ProviderKind: String, Codable, Sendable, CaseIterable {
     }
 }
 
-struct ProviderConfig: Codable, Equatable, Identifiable, Sendable {
+struct ProviderConfig: Codable, Hashable, Identifiable, Sendable {
     var id: String
     var name: String
     var kind: ProviderKind
@@ -250,7 +250,7 @@ extension ProviderConfig {
         if let color, color.wholeMatch(of: /#[0-9A-Fa-f]{6}/) == nil {
             throw SettingsError("\(path).color: use the form #RRGGBB.")
         }
-        if let model, model.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9._:\/\[\]-]{0,127}/) == nil {
+        if let model, !Self.isModelName(model) {
             throw SettingsError("\(path).model: this is not a model name.")
         }
         if let timeoutSeconds, !(5...3600).contains(timeoutSeconds) {
@@ -282,6 +282,11 @@ extension ProviderConfig {
         default: break
         }
         if let continueURL { try Self.checkHTTPS(continueURL, at: "\(path).continueURL") }
+    }
+
+    /// Also applied to names a server reports, because they end up in commands.
+    static func isModelName(_ name: String) -> Bool {
+        name.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9._:\/\[\]-]{0,127}/) != nil
     }
 
     private static func checkHTTPS(_ template: String, at path: String) throws {
