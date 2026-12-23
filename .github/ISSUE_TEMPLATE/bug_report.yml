@@ -1,0 +1,38 @@
+name: Something doesn't work
+description: Report a bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out private chats, e-mail addresses and tokens.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: |
+        1. Open the prompt
+        2. …
+    validations: { required: true }
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Which provider?
+      multiple: true
+      options: [Not about a provider, Claude, ChatGPT page, ChatGPT (Codex), Grok, Ollama, My own command or website]
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: AskAll, macOS, and the provider's tool, for example from `claude --version`
+      placeholder: AskAll 1.0.0, macOS 26.6, Claude Code 2.x
+    validations: { required: true }
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots or the message on the card

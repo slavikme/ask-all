@@ -2,19 +2,15 @@
 # Builds once, then runs the test groups at the same time.
 # Pass "live" to also send two short prompts through your own Claude login.
 set -uo pipefail
-cd "${0:A:h}/.."
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
-common=(-project AskAll.xcodeproj -scheme AskAll -destination 'platform=macOS,arch=arm64' -derivedDataPath build/DerivedData)
-mkdir -p build/logs
-if ! xcodebuild build-for-testing $common -quiet > build/logs/build.log 2>&1; then
-  /usr/bin/grep -E '^/.*(error|warning):' build/logs/build.log | sort -u; exit 1
-fi
+source "${0:A:h}/common.sh"
+common=(-destination "$here" -derivedDataPath build/DerivedData)
+build build build-for-testing $common || exit 1
 groups=(SettingsTests,ApprovalTests,SettingsStoreTests TargetingTests,InvocationTests,HandoffTests,HistoryTests,MarkdownTests ParserTests,EngineTests)
 if [[ "${1:-}" == live ]]; then export TEST_RUNNER_ASKALL_LIVE=1; groups+=(LiveTests); fi
 pids=()
 for group in $groups; do
   only=(); for suite in ${(s:,:)group}; do only+=(-only-testing:AskAllTests/$suite); done
-  xcodebuild test-without-building $common $only > build/logs/$group.log 2>&1 &
+  xcodebuild $project test-without-building $common $only > build/logs/$group.log 2>&1 &
   pids+=($!)
 done
 code=0

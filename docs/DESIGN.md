@@ -1,10 +1,9 @@
-# AskAll: plan
+# Design: what AskAll does and why
 
 A Spotlight-style prompt for macOS. One key opens it, one prompt goes to every AI
 provider you have switched on, and the answers stream side by side.
 
-"AskAll" is a working name. Changing it means editing three build settings in
-`project.yml`, and `Sources/Core/Branding.swift` for the settings folder.
+How the code is put together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## What decided the design
 
@@ -96,16 +95,3 @@ While the settings file is invalid the settings window won't overwrite it.
 
 Extras: history, prompt recall with ↑, Stop and Retry on each card, copying all answers
 as Markdown, starting Ollama from its card, and right-to-left text.
-
-## Structure
-
-- `Sources/Core`: no UI. Settings, targeting, invocations, stream parsers, process
-  runner, engines, Markdown parser, history, handoff. Fully unit tested.
-- `Sources/App`: AppKit shell and SwiftUI views.
-- `Tests`: fake tools are small shell scripts that replay recorded output.
-- XcodeGen project, Swift 6 mode, macOS 26 or later, no third-party packages.
-
-## Order of work
-
-1. Core and its tests  2. Panel, cards, settings, setup  3. Rendered screenshots, light
-and dark  4. Release build, install, URL scheme  5. Real providers  6. AI key  7. README

@@ -7,8 +7,8 @@ settings:
     # To rename the app, change these three lines.
     APP_DISPLAY_NAME: AskAll
     APP_URL_SCHEME: askall
-    APP_BUNDLE_ID: local.askall.app
-    MARKETING_VERSION: "1.0"
+    APP_BUNDLE_ID: io.github.slavikme.askall
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "6.0"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES

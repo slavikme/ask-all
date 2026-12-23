@@ -12,7 +12,7 @@ struct ToolLocator: Sendable {
     }
 
     private static func defaultFolders(home: String) -> [String] {
-        var folders = [".local/bin", ".grok/bin", ".bun/bin", ".npm-global/bin", ".volta/bin", ".cargo/bin", "bin"]
+        var folders = [".local/bin", ".grok/bin", ".bun/bin", ".npm-global/bin", ".volta/bin", ".cargo/bin", ".local/share/mise/shims", ".asdf/shims", "Library/pnpm", "bin"]
             .map { "\(home)/\($0)" }
         folders += ["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin"]
         let nodeVersions = "\(home)/.nvm/versions/node"

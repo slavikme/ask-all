@@ -1,32 +1,144 @@
-# AskAll
+<div align="center">
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon-256@1x.png" width="128" height="128" alt="">
+  <h1>AskAll</h1>
+  <p><b>One question, every AI.</b><br>
+  Press a key, type a question, and the answers stream in side by side.</p>
 
-Ask every AI at once. Press a key, type a question, and the answers stream in side by
-side. Follow up with everyone or with one, or carry the chat on in the provider's own app.
+  <a href="https://github.com/slavikme/ask-all/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/slavikme/ask-all/ci.yml?branch=main&label=tests&logo=github"></a>
+  <a href="https://github.com/slavikme/ask-all/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/slavikme/ask-all?color=4C9DFF"></a>
+  <a href="https://github.com/slavikme/ask-all/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/slavikme/ask-all/total?color=4CD4A9"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/slavikme/ask-all?color=A66BFF"></a>
+  <br>
+  <a href="#install"><img alt="macOS 26 or later" src="https://img.shields.io/badge/macOS-26%2B-black?logo=apple"></a>
+  <a href="#install"><img alt="Apple silicon and Intel" src="https://img.shields.io/badge/Mac-Apple%20silicon%20%7C%20Intel-555"></a>
+  <a href="docs/ARCHITECTURE.md"><img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white"></a>
+  <a href="docs/ARCHITECTURE.md"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-4CD4A9"></a>
+  <a href="#the-first-launch"><img alt="Not notarized yet" src="https://img.shields.io/badge/notarized-not%20yet-FFB347"></a>
+  <br>
+  <a href="https://github.com/slavikme/ask-all/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/slavikme/ask-all"></a>
+  <a href="https://github.com/slavikme/ask-all/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/slavikme/ask-all"></a>
+  <a href="CONTRIBUTING.md"><img alt="Pull requests welcome" src="https://img.shields.io/badge/pull%20requests-welcome-4CD4A9"></a>
 
-![Answers from several providers](docs/screenshots/04-answers-dark.png)
+  <p><a href="https://github.com/slavikme/ask-all/releases/latest"><b>Download</b></a> · <a href="#use">Use</a> · <a href="#providers">Providers</a> · <a href="#settings-file">Settings</a> · <a href="#privacy">Privacy</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
+</div>
 
-It uses the tools and logins already on your Mac. There are no API keys to paste, and the
-app never sees a password.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/04-answers-dark.png">
+  <img src="docs/screenshots/04-answers-light.png" alt="Three providers answering the same question side by side" width="100%">
+</picture>
 
-## Build and install
+AskAll uses the AI tools and logins already on your Mac. There are no API keys to paste, and it
+never sees a password. Follow up with everyone or with one, or carry the chat on in the provider's
+own app.
 
-Needs macOS 26 or later, Xcode, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) only
-if you add files or change `project.yml` (then run `xcodegen generate`).
+## A quick tour
+
+### A prompt over any app
+
+One shortcut opens it, over full-screen apps too, and Esc puts you back where you were.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/01-prompt-dark.png">
+  <img src="docs/screenshots/01-prompt-light.png" alt="The empty prompt bar with the enabled providers below it" width="100%">
+</picture>
+
+### Ask everyone, or just some
+
+Start with `@name` to pick who answers. Tab completes the name.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/02-mention-dark.png">
+  <img src="docs/screenshots/02-mention-light.png" alt="A prompt that starts with @claude @grok" width="100%">
+</picture>
+
+### Every answer in its own card
+
+Cards stream at the same time. Reply to one, stop one, retry one, or type in the main bar to follow
+up with all of them. Hebrew, Arabic and other right-to-left text just works.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/06-many-hebrew-dark.png">
+  <img src="docs/screenshots/06-many-hebrew-light.png" alt="A row of answers, some of them in Hebrew" width="100%">
+</picture>
+
+### Problems that say what to do
+
+If a provider is signed out, not running or out of quota, only its card is affected, and the card
+says what to do.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/05-failures-dark.png">
+  <img src="docs/screenshots/05-failures-light.png" alt="Cards that explain what is wrong and offer a button to fix it" width="100%">
+</picture>
+
+### More
+
+<table>
+<tr>
+<td width="50%"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/07-history-dark.png">
+  <img src="docs/screenshots/07-history-light.png" alt="Earlier conversations" width="100%">
+</picture><br><b>History.</b> Pick up any earlier chat.</td>
+<td width="50%"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/08-setup-dark.png">
+  <img src="docs/screenshots/08-setup-light.png" alt="The first-launch window" width="100%">
+</picture><br><b>Setup.</b> Finds your tools and logins on first launch.</td>
+</tr>
+<tr>
+<td><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/09-settings-providers-dark.png">
+  <img src="docs/screenshots/09-settings-providers-light.png" alt="The provider settings" width="100%">
+</picture><br><b>Providers.</b> Switch, reorder and tune them.</td>
+<td><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/10-settings-approval-dark.png">
+  <img src="docs/screenshots/10-settings-approval-light.png" alt="A custom command waiting for permission" width="100%">
+</picture><br><b>Permission.</b> A custom command shows exactly what will run, and does nothing until you allow it.</td>
+</tr>
+</table>
+
+## Install
+
+Needs macOS 26 or later, on Apple silicon or Intel.
+
+1. Download the `.dmg` from the [latest release](https://github.com/slavikme/ask-all/releases/latest).
+2. Open it and drag AskAll into Applications.
+3. Allow the first launch, as described next.
+
+### The first launch
+
+Releases are not notarized by Apple yet, because that needs a paid developer account. So macOS stops
+the first launch and says it can't check the app. To allow it:
+
+1. Open AskAll once and close the message with **Done**.
+2. Go to **System Settings › Privacy & Security**, scroll down, and choose **Open Anyway**.
+
+This is needed once for each version. Leave Gatekeeper itself switched on. If you prefer not to
+trust a download, compare its [checksum](SECURITY.md#check-a-download) or build the app yourself.
+
+### Build it yourself
+
+With Xcode 26 or later, this builds the app and puts it in `~/Applications`. An app built on your own
+Mac opens without the extra steps.
 
 ```bash
-Scripts/install.sh
+git clone https://github.com/slavikme/ask-all.git && cd ask-all && Scripts/install.sh
 ```
 
-This builds the Release app and puts it in `~/Applications`. It is signed ad-hoc, which is
-enough for the Mac that built it. To use your own certificate:
+The build is signed ad-hoc. To use your own certificate, set `SIGN_IDENTITY`:
 
 ```bash
 SIGN_IDENTITY="Apple Development" Scripts/install.sh
 ```
 
-The first launch asks which providers to use and which shortcut opens the prompt.
+### Remove it
+
+Quit AskAll from its menu bar icon and move it to the Trash. Settings and saved chats are in
+`~/.config/ask-all`; delete that folder too if you don't want to keep them.
 
 ## Use
+
+The first launch asks which providers to use and which shortcut opens the prompt. After that, AskAll
+waits in the menu bar.
 
 | Key | Does |
 |---|---|
@@ -55,13 +167,18 @@ Any launcher or keyboard tool can open these:
 
 ## Providers
 
-| Provider | How it is asked | "Continue in app" |
-|---|---|---|
-| Claude | Claude Code (`claude`), with your sign-in | Same conversation, in the Claude app's Code tab |
-| ChatGPT | Its website, in the card. You use it yourself | The page's address, in your browser |
-| ChatGPT (Codex) | Codex (`codex`), off until you turn it on | Same conversation, in Terminal |
-| Grok | Grok Build (`grok`), with your sign-in | Same conversation, in Terminal |
-| Llama | Ollama, on this Mac | New chat in Terminal, with this one copied to paste |
+You need at least one of these. AskAll finds what you have.
+
+| Provider | How it is asked | "Continue in app" | Tested with the real service |
+|---|---|---|---|
+| Claude | [Claude Code](https://claude.com/code) (`claude`), with your sign-in | Same conversation, in the Claude app's Code tab | Yes |
+| ChatGPT | Its website, in the card. You use it yourself | The page's address, in your browser | Not yet |
+| ChatGPT (Codex) | [Codex](https://developers.openai.com/codex) (`codex`), off until you turn it on | Same conversation, in Terminal | Not yet |
+| Grok | Grok Build (`grok`), with your sign-in | Same conversation, in Terminal | Not yet |
+| Llama and other local models | [Ollama](https://ollama.com), on this Mac | New chat in Terminal, with this one copied to paste | Not yet |
+
+"Not yet" means the automated tests pass with a stand-in for the tool, but nobody has reported on the
+real one. If you use it, [tell us how it went](https://github.com/slavikme/ask-all/issues/new/choose).
 
 The command-line tools run with their tools and file access turned off, without your
 personal instructions, from an empty folder.
@@ -75,7 +192,7 @@ there. OpenAI doesn't document that address format, so it may stop working. Some
 methods, Google's included, refuse embedded pages; use "Open in browser" then.
 
 For ChatGPT answers in a normal card, install Codex, sign in with `codex login`, and turn on
-"ChatGPT (Codex)". What the terms say, with dates, is in [docs/PLAN.md](docs/PLAN.md).
+"ChatGPT (Codex)". What the terms say, with dates, is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ### Add your own
 
@@ -125,31 +242,49 @@ Cards follow the order of `providers`. Every field is explained in `settings.sch
 - Chats are saved in `~/.config/ask-all/history`, readable only by you. You can clear them
   or turn saving off in Settings. The providers' tools keep their own history as well.
 - Answers are shown as text. Scripts never run and images are never loaded.
-- The app sends nothing anywhere itself, apart from asking the providers.
+- There is no account, no analytics and no update check. The app contacts nobody except the
+  providers you ask.
 
-## Develop
+What a provider does with your messages is up to its own terms. Each one you ask gets your prompt.
 
-| Command | Does |
+## Questions
+
+**The shortcut does nothing.** Another app may own it. Choose a different one in Settings.
+
+**A tool is installed, but the card says it isn't.** AskAll looks in the usual folders, not in your
+shell's settings. Put the tool's full path in `executable` for that provider in the
+[settings file](#settings-file).
+
+**Does it cost anything?** AskAll is free. Each question counts towards your plan with every provider
+you ask.
+
+**Can I use API keys?** Not directly, on purpose. A custom command can call any API you like.
+
+## Contribute
+
+Bug reports, ideas and code are welcome.
+
+| Read | For |
 |---|---|
-| `Scripts/test.sh` | Runs the automated tests with fake providers |
-| `Scripts/test.sh live` | Also sends two short prompts through your Claude login |
-| `Scripts/self-test.sh` | Opens the real panel for some seconds and operates it. Don't type meanwhile |
-| `Scripts/screenshots.sh` | Draws every screen into `docs/screenshots` |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Setting up, testing, adding a provider, opening a pull request |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the code is put together |
+| [docs/DESIGN.md](docs/DESIGN.md) | Why it works this way, including the providers' terms |
+| [SECURITY.md](SECURITY.md) | Reporting a security problem privately |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 
-`Sources/Core` has no interface code and holds everything that is unit tested. `Sources/App`
-is the AppKit and SwiftUI app. Setting `ASKALL_HOME` to a folder keeps a test run away from
-your real settings.
+To give your own version another name, edit the three `APP_…` lines in `project.yml` and run
+`xcodegen generate`. The settings folder's name is in `Sources/Core/Branding.swift`.
 
-### Change the name
-
-Edit the three `APP_…` lines in `project.yml` and run `xcodegen generate`. Text in the app
-follows. The settings folder's name is in `Sources/Core/Branding.swift`.
-
-## An App Store version
+### Why it isn't in the App Store
 
 The App Store requires the sandbox, which stops an app from running tools such as `claude`,
 `grok` and `codex` with your existing logins. A store version would lose those, custom
 commands, starting Ollama, and "Continue in Terminal". It could keep the website cards,
 Ollama when it is already running, and providers reached with an API key, which this app
-avoids on purpose. Outside the store, giving it to other people needs a Developer ID
-certificate and notarization.
+avoids on purpose.
+
+## License
+
+[MIT](LICENSE). AskAll is an independent project. It is not made by, endorsed by or connected to
+Anthropic, OpenAI, xAI, Meta, Ollama or Apple. Their names belong to them and are used only to say
+which services AskAll works with.
