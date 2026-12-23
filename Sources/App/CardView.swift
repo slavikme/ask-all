@@ -41,9 +41,9 @@ struct CardView: View {
             Spacer(minLength: 4)
             if thread.isRunning {
                 IconButton(symbol: "stop.fill", help: "Stop") { thread.stop() }
-            } else if isPage {
+            } else if isPage, thread.isAvailable {
                 IconButton(symbol: "arrow.clockwise", help: "Reload the page") { thread.page?.reload() }
-            } else if thread.lastAnswer != nil {
+            } else if !isPage, thread.isAvailable, thread.lastAnswer != nil {
                 IconButton(symbol: "arrow.clockwise", help: "Ask again") { model.retry(thread) }
             }
             if let answer = thread.lastAnswer {

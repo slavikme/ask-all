@@ -17,11 +17,16 @@ final class ThreadModel: Identifiable {
     /// Feedback about a card button, such as a failed hand-off.
     var cardNotice: String?
 
+    /// The first model this card's Ollama server offered, used when none is set.
+    var detectedModel: String?
+
     /// For `page` providers.
     var page: PageController?
     var pageFollowUp: String?
 
     nonisolated let id: String
+    /// Asked each time something is about to run, because the settings can change while a message waits.
+    @ObservationIgnored var isApproved: (ProviderConfig) -> Bool = { _ in false }
     @ObservationIgnored var onActivity: () -> Void = {}
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var pendingText = ""
@@ -36,7 +41,7 @@ final class ThreadModel: Identifiable {
     var firstPrompt: String? { messages.first { $0.role == .user }?.text }
     var failure: ProviderFailure? { messages.last?.failure }
 
-    func send(_ prompt: String, engine: ProviderEngine, approved: Bool) {
+    func send(_ prompt: String, engine: ProviderEngine) {
         if isRunning {
             queued.append(prompt)
             return
@@ -44,7 +49,7 @@ final class ThreadModel: Identifiable {
         cardNotice = nil
         let earlier = messages
         messages.append(ChatMessage(role: .user, text: prompt))
-        guard approved else {
+        guard isApproved(provider) else {
             messages.append(ChatMessage(role: .assistant, text: "", failure: .needsApproval(provider)))
             onActivity()
             return
@@ -93,8 +98,8 @@ final class ThreadModel: Identifiable {
         startedAt = nil
         task = nil
         onActivity()
-        if failure == nil, !stopped, !queued.isEmpty {
-            send(queued.removeFirst(), engine: engine, approved: true)
+        if failure == nil, !stopped, isAvailable, !queued.isEmpty {
+            send(queued.removeFirst(), engine: engine)
         } else {
             queued = []
         }
@@ -105,11 +110,11 @@ final class ThreadModel: Identifiable {
         task?.cancel()
     }
 
-    func retry(engine: ProviderEngine, approved: Bool) {
-        guard !isRunning, let index = messages.lastIndex(where: { $0.role == .user }) else { return }
+    func retry(engine: ProviderEngine) {
+        guard !isRunning, isAvailable, let index = messages.lastIndex(where: { $0.role == .user }) else { return }
         let prompt = messages[index].text
         messages.removeSubrange(index...)
-        send(prompt, engine: engine, approved: approved)
+        send(prompt, engine: engine)
     }
 
     // MARK: Streaming

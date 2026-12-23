@@ -49,10 +49,12 @@ struct Handoff: Equatable, Sendable {
             guard let tool, let model = provider.model ?? model else {
                 return unavailable("Continue in Terminal", "Needs Ollama and a model.")
             }
+            // Continue on the server that answered, not on whichever one the tool uses by default.
+            let server = provider.url.map { ["/usr/bin/env", "OLLAMA_HOST=\($0)"] } ?? []
             return Handoff(
                 label: "Continue in Terminal",
                 explanation: "Starts a new Ollama chat in Terminal. This conversation is copied, ready to paste.",
-                step: .terminal(script([tool.path, "run", model], folder: builder.workspace)), copiesConversation: true)
+                step: .terminal(script(server + [tool.path, "run", model], folder: builder.workspace)), copiesConversation: true)
         case .page:
             guard let url = pageURL ?? provider.url.flatMap({ ProviderConfig.fill($0, prompt: "") }), url.scheme == "https" else {
                 return unavailable("Open in browser", "The page hasn't loaded.")

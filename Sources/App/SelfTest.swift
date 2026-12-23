@@ -132,6 +132,17 @@ enum SelfTest {
         check("only the mentioned provider is asked", model.threads.filter(\.isRunning).map(\.id) == ["slow"])
         key(47, ".", [.command], panel)
         check("⌘. stops the answer", await wait { !model.isBusy && model.threads[0].messages.last?.stopped == true })
+        model.send("first", to: model.threads[0])
+        model.send("queued", to: model.threads[0])
+        try store.update { $0.providers[0].arguments = ["-c", "echo unapproved command ran"] }
+        check("a waiting message doesn't run a command changed since", await wait {
+            !model.isBusy && model.threads[0].failure?.kind == .needsApproval && !model.threads[0].messages.contains { $0.text.contains("unapproved command ran") }
+        })
+        store.settings.providers.forEach(store.approve)
+        try store.update { $0.providers[0].enabled = false }
+        let count = model.threads[0].messages.count
+        model.retry(model.threads[0])
+        check("a provider that was switched off can't be asked again", !model.isBusy && model.threads[0].messages.count == count && !model.threads[0].isAvailable)
         key(16, "y", [.command], panel)
         check("⌘Y shows history with this chat", await wait { model.screen == .history && model.savedConversations.count == 1 })
         key(53, "\u{1b}", [], panel)

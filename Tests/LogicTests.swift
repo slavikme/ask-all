@@ -121,6 +121,11 @@ import Testing
         #expect(plan(.grok, "x'; rm -rf ~; '").step == .unavailable)
         #expect(plan(.claude, nil).step == .unavailable)
         #expect(plan(.llama, nil).copiesConversation)
+        // Another Ollama server's model continues on that server.
+        var remote = ProviderConfig.llama
+        remote.url = "http://192.0.2.1:11434"
+        guard case .terminal(let ollama) = plan(remote, nil).step else { Issue.record("ollama"); return }
+        #expect(ollama.contains("'/usr/bin/env' 'OLLAMA_HOST=http://192.0.2.1:11434'") && ollama.contains("'run' 'llama3.2'"))
         let page = URL(string: "https://chatgpt.com/c/1")!
         #expect(plan(.chatGPTPage, nil, page: page).step == .open(page))
         // A replaced tool must not run through a side door before it is approved.

@@ -65,7 +65,10 @@ final class AppModel {
     private func refresh(_ thread: ThreadModel) {
         let current = settings.providers.first { $0.id == thread.id && $0.kind == thread.provider.kind }
         thread.isAvailable = current?.enabled == true
-        if let current { thread.provider = current }
+        if let current {
+            if current.url != thread.provider.url { thread.detectedModel = nil }
+            thread.provider = current
+        }
     }
 
     var providers: [ProviderConfig] { settings.enabledProviders }
@@ -117,15 +120,19 @@ final class AppModel {
         if thread.provider.kind == .page {
             sendToPage(text, thread)
         } else {
-            thread.send(text, engine: engine, approved: store.isApproved(thread.provider))
-            if thread.provider.kind == .ollama, thread.provider.model == nil { findOllamaModel(thread.provider) }
+            thread.send(text, engine: engine)
+            if thread.provider.kind == .ollama, thread.provider.model == nil { findOllamaModel(for: thread) }
         }
     }
 
-    private func findOllamaModel(_ provider: ProviderConfig) {
+    private func findOllamaModel(for thread: ThreadModel) {
+        let provider = thread.provider
         guard store.isApproved(provider) else { return }
         let base = URL(string: provider.url ?? ProviderConfig.ollamaDefaultURL)!
-        Task { ollamaModel = try? await ProviderEngine.ollamaModels(at: base).first }
+        Task {
+            let model = try? await ProviderEngine.ollamaModels(at: base).first
+            if thread.provider.url == provider.url { thread.detectedModel = model }
+        }
     }
 
     /// The first message is part of the page's address. After that the user operates the page,
@@ -153,6 +160,7 @@ final class AppModel {
         if let existing = threads.first(where: { $0.id == provider.id }) { return existing }
         let thread = ThreadModel(provider: provider)
         thread.onActivity = { [weak self] in self?.touched() }
+        thread.isApproved = { [weak self] in self?.store.isApproved($0) ?? false }
         let order = settings.providers.map(\.id)
         let position = order.firstIndex(of: provider.id) ?? order.count
         let index = threads.firstIndex { (order.firstIndex(of: $0.id) ?? order.count) > position } ?? threads.count
@@ -161,13 +169,14 @@ final class AppModel {
     }
 
     func retry(_ thread: ThreadModel) {
+        guard thread.isAvailable else { return }
         if thread.provider.kind == .page {
             guard let prompt = thread.messages.last(where: { $0.role == .user })?.text else { return }
             thread.messages.removeAll()
             thread.page = nil
             sendToPage(prompt, thread)
         } else {
-            thread.retry(engine: engine, approved: store.isApproved(thread.provider))
+            thread.retry(engine: engine)
         }
     }
 
@@ -243,6 +252,7 @@ final class AppModel {
                 ?? ProviderConfig(id: saved.providerID, name: saved.providerName, kind: saved.kind, enabled: false)
             let thread = ThreadModel(provider: provider)
             thread.onActivity = { [weak self] in self?.touched() }
+            thread.isApproved = { [weak self] in self?.store.isApproved($0) ?? false }
             thread.messages = saved.messages
             // An answer that was cut off by quitting is shown as stopped.
             if let last = thread.messages.indices.last, thread.messages[last].role == .assistant,
@@ -296,12 +306,9 @@ final class AppModel {
 
     func handoff(for thread: ThreadModel) -> Handoff {
         Handoff.plan(for: thread.provider, session: thread.sessionID, pageURL: thread.page?.currentURL,
-                     firstPrompt: thread.firstPrompt, model: thread.provider.model ?? ollamaModel,
+                     firstPrompt: thread.firstPrompt, model: thread.provider.model ?? thread.detectedModel,
                      approved: store.isApproved(thread.provider), builder: engine.builder)
     }
-
-    /// The model Ollama picks when none is set, learned from its status check.
-    private(set) var ollamaModel: String?
 
     func continueInApp(_ thread: ThreadModel) {
         let plan = handoff(for: thread)
