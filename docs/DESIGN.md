@@ -41,7 +41,10 @@ Each card says in words which of these its button does.
   dontAsk`. Confirmed: its start event lists no tools and no MCP servers. Grok: an
   allowlist holding only its to-do tool (an allowlist that matches nothing would leave
   every tool on), a deny list, deny rules, and the read-only sandbox. Codex: read-only
-  sandbox, user config and rules ignored.
+  sandbox, user config and rules ignored, approvals never granted, and every feature
+  that offers a tool or a connected app switched off. Confirmed with Codex 0.180.0:
+  asked to read and change a file, it could do neither. It still names a few inner
+  tools, which have nothing to run on.
 - **No private context.** Grok reads `~/.claude/CLAUDE.md` by default, which would send
   one provider's private instructions to another. It is switched off by environment
   variables.

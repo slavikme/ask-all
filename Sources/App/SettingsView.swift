@@ -408,7 +408,8 @@ private struct GeneralPane: View {
                         Button("Copy") { model.copy("\(Branding.urlScheme)://toggle") }.controlSize(.small)
                     }
                 }
-                Toggle("Start at login", isOn: Binding(get: { startsAtLogin }, set: setLogin))
+                // Passing `setLogin` itself crashes the compiler in Xcode 26.
+                Toggle("Start at login", isOn: Binding(get: { startsAtLogin }, set: { setLogin($0) }))
             }
             Section {
                 Stepper("Start a new chat after \(model.settings.newChatAfterMinutes) quiet minutes", value: Binding(

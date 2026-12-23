@@ -176,7 +176,7 @@ You need at least one of these. AskAll finds what you have.
 |---|---|---|---|
 | Claude | [Claude Code](https://claude.com/code) (`claude`), with your sign-in | Same conversation, in the Claude app's Code tab | Yes |
 | ChatGPT | Its website, in the card. You use it yourself | The page's address, in your browser | Not yet |
-| ChatGPT (Codex) | [Codex](https://developers.openai.com/codex) (`codex`), off until you turn it on | Same conversation, in Terminal | Not yet |
+| ChatGPT (Codex) | [Codex](https://developers.openai.com/codex) (`codex`), off until you turn it on | Same conversation, in Terminal | Yes |
 | Grok | Grok Build (`grok`), with your sign-in | Same conversation, in Terminal | Not yet |
 | Llama and other local models | [Ollama](https://ollama.com), on this Mac | New chat in Terminal, with this one copied to paste | Not yet |
 

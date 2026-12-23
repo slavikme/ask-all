@@ -69,7 +69,10 @@ import Testing
         #expect(grok.environment["GROK_CLAUDE_AGENTS_ENABLED"] == "false" && grok.environment["GROK_CLAUDE_MCPS_ENABLED"] == "false")
 
         let codex = try builder.build(.chatGPTCodex, Turn(prompt: "x")).arguments
-        #expect(codex.contains("read-only") && codex.contains("features.shell_tool=false") && codex.last == "-")
+        #expect(codex.contains("read-only") && codex.contains("approval_policy=\"never\"") && codex.last == "-")
+        for feature in ["shell_tool", "code_mode_host", "apps", "plugins", "browser_use", "computer_use"] {
+            #expect(codex.contains("features.\(feature)=false"))
+        }
     }
 
     @Test func keysInTheEnvironmentAreNotPassedOn() throws {

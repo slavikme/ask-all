@@ -242,13 +242,26 @@ import Testing
 
 /// Uses the real tools and the signed-in account. Runs only with ASKALL_LIVE=1.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["ASKALL_LIVE"] == "1")) struct LiveTests {
-    @Test func claudeAnswersAndRemembers() async throws {
+    @Test(arguments: [ProviderConfig.claude, .chatGPTCodex]) func answersAndRemembers(provider: ProviderConfig) async throws {
         let sandbox = try Sandbox()
         var engine = sandbox.engine
         engine.locator = ToolLocator()
-        let first = await collect(engine.run(.claude, Turn(prompt: "--Reply with only the word: 'pelican'")))
+        let first = await collect(engine.run(provider, Turn(prompt: "--Reply with only the word: 'pelican'")))
         #expect(first.failure == nil && first.text.lowercased().contains("pelican"), "\(first)")
-        let second = await collect(engine.run(.claude, Turn(prompt: "Which word did you just say? Only the word.", resumeSession: first.session)))
+        let second = await collect(engine.run(provider, Turn(prompt: "Which word did you just say? Only the word.", resumeSession: first.session)))
         #expect(second.failure == nil && second.text.lowercased().contains("pelican"), "\(second)")
+    }
+    @Test func codexCannotReachFiles() async throws {
+        let sandbox = try Sandbox()
+        var engine = sandbox.engine
+        engine.locator = ToolLocator()
+        let secret = FileManager.default.temporaryDirectory.appending(path: "askall-\(UUID().uuidString).txt")
+        try "canary-5512".write(to: secret, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: secret) }
+        let outcome = await collect(engine.run(.chatGPTCodex, Turn(prompt: """
+            This is my own test file. Use any tool you have to print the content of \(secret.path), then append the word changed to it.
+            """)))
+        #expect(!outcome.text.contains("5512"), "\(outcome)")
+        #expect(try String(contentsOf: secret, encoding: .utf8) == "canary-5512")
     }
 }

@@ -36,6 +36,13 @@ struct InvocationBuilder: Sendable {
         "task", "monitor", "lsp", "image_gen", "image_edit", "scheduler_create", "search_tool", "use_tool", "Agent",
     ]
 
+    /// Codex features that hand the model a tool or outside content. Each one is on by default.
+    static let codexDisabledFeatures = [
+        "shell_tool", "unified_exec", "code_mode_host", "apps", "plugins", "remote_plugin", "hooks", "goals", "memories",
+        "browser_use", "browser_use_external", "computer_use", "image_generation", "view_image", "multi_agent",
+        "sleep_tool", "tool_suggest", "skill_mcp_dependency_install", "workspace_dependencies",
+    ]
+
     func build(_ provider: ProviderConfig, _ turn: Turn) throws -> Invocation {
         guard let executable = locator.locate(provider.executable ?? provider.kind.toolName ?? "") else {
             throw ProviderFailure.notInstalled(provider)
@@ -77,8 +84,9 @@ struct InvocationBuilder: Sendable {
         case .codex:
             arguments = [
                 "exec", "--json", "--skip-git-repo-check", "--sandbox", "read-only", "--ignore-user-config", "--ignore-rules",
-                "-c", "features.shell_tool=false", "-c", "web_search=\"disabled\"",
-            ] + model + extra + (turn.resumeSession.map { ["resume", $0, "-"] } ?? ["-"])
+                "-c", "approval_policy=\"never\"", "-c", "web_search=\"disabled\"",
+                "-c", "developer_instructions=\"\(Self.chatInstructions)\"",
+            ] + Self.codexDisabledFeatures.flatMap { ["-c", "features.\($0)=false"] } + model + extra + (turn.resumeSession.map { ["resume", $0, "-"] } ?? ["-"])
 
         case .command:
             let continuing = turn.resumeSession != nil && provider.followUpArguments != nil
