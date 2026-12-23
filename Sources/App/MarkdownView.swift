@@ -43,6 +43,7 @@ struct MarkdownBlocks: View {
                 .foregroundStyle(.secondary)
                 .padding(.leading, 12)
                 .overlay(alignment: .leading) { Capsule().fill(Theme.line).frame(width: 3) }
+                .environment(\.layoutDirection, Markdown.isRightToLeft(blocks) ? .rightToLeft : .leftToRight)
         case .table(let header, let rows):
             MarkdownTable(header: header, rows: rows)
         case .rule:
@@ -113,6 +114,7 @@ private struct MarkdownTable: View {
         .font(.system(size: 12))
         .padding(11)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.layoutDirection, Markdown.isRightToLeft([.table(header: header, rows: rows)]) ? .rightToLeft : .leftToRight)
         .background(Theme.well, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 

@@ -33,6 +33,9 @@ own app.
 
 ## A quick tour
 
+The pictures show the real app with example content. The answers were written for the demo and don't come from
+the services named.
+
 ### A prompt over any app
 
 One shortcut opens it wherever you are, and Esc puts you back where you were.

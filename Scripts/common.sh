@@ -12,6 +12,7 @@ here="platform=macOS,arch=$(uname -m)"
 build() {
   local log="build/logs/$1.log"; shift
   xcodebuild $project "$@" > "$log" 2>&1 && return
-  /usr/bin/grep -E '(error|warning):' "$log" | sort -u
+  # The numbered lines are where the compiler was if it crashed.
+  /usr/bin/grep -E '(error|warning):|^[0-9]+\.[[:space:]]+While' "$log" | cut -c1-600 | sort -u
   return 1
 }

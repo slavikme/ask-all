@@ -114,7 +114,10 @@ enum Screenshots {
                                kind: .ollama, enabled: true, color: ["#D97757", "#10A37F", "#5B6CFF", "#B45CD6", "#E2832B", "#2F9BD8", "#4263EB", "#2B8A6E", "#8A6E2B"][index], model: "example")
             }
         }
-        many.stage(many.providers.map { thread($0, [ChatMessage(role: .user, text: Sample.hebrewQuestion), ChatMessage(role: .assistant, text: Sample.hebrew, seconds: 5)]) })
+        many.stage(many.providers.enumerated().map { index, provider in
+            let (answer, seconds) = Sample.hebrew[index % Sample.hebrew.count]
+            return thread(provider, [ChatMessage(role: .user, text: Sample.hebrewQuestion), ChatMessage(role: .assistant, text: answer, seconds: seconds)])
+        })
         try await panel("06-many-hebrew", many, 1440, 760)
 
         let past = try makeModel()
@@ -239,17 +242,56 @@ enum Screenshots {
         - [x] Works on macOS 26
         - [ ] Handles offline mode
         """
-        static let hebrewQuestion = "איך כותבים פונקציה רקורסיבית ב-Swift?"
-        static let hebrew = """
-        פונקציה רקורסיבית **קוראת לעצמה** עד שמגיעים לתנאי עצירה.
+        static let hebrewQuestion = "יש לי יומיים בליסבון. מה כדאי לראות?"
+        static let hebrew: [(String, Double)] = [
+            ("""
+            יומיים מספיקים בדיוק ל**טעימה טובה** מהעיר.
 
-        1. מגדירים תנאי עצירה.
-        2. קוראים לפונקציה עם קלט קטן יותר.
+            ### יום ראשון
 
-        ```swift
-        func factorial(_ n: Int) -> Int { n <= 1 ? 1 : n * factorial(n - 1) }
-        ```
-        """
+            1. אלפמה, ברגל ובלי למהר
+            2. מבצר סאו ז'ורז'
+            3. שקיעה בתצפית גראסה
+
+            ### יום שני
+
+            1. מגדל בלם ומנזר ז'רונימוש
+            2. פשטל דה נאטה, כמובן
+            3. ערב בביירו אלטו
+
+            > כדאי להזמין כרטיסים למנזר מראש. התור ארוך.
+            """, 3.8),
+            ("""
+            תלוי מה אוהבים. הנה חלוקה לפי סגנון:
+
+            | סגנון | לאן ללכת |
+            |---|---|
+            | היסטוריה | בלם |
+            | אווירה | אלפמה |
+            | אוכל | שוק ריביירה |
+            | נוף | גשר 25 באפריל |
+
+            אם מזג האוויר יפה, הייתי מוותר על מוזיאון אחד לטובת **שיט קצר בנהר**.
+            """, 2.4),
+            ("""
+            הייתי מקדיש יום אחד לעיר ויום אחד ל**סינטרה**, כארבעים דקות ברכבת.
+
+            - בסינטרה: ארמון פנה בבוקר, לפני שמגיעים הקבוצות
+            - בליסבון: להתחיל בבאישה ולעלות ברגל לאלפמה
+            - בערב: מופע פאדו קטן, לא מסעדה לתיירים
+
+            נעליים נוחות הן חובה. העיר בנויה על גבעות, והמדרכות חלקות.
+            """, 6.1),
+            ("""
+            לפני שממליצים, שתי שאלות: באיזו עונה הטיול, והאם יש ילדים?
+
+            בינתיים, שלושה מקומות שמתאימים כמעט לכולם:
+
+            - האוקיינריום
+            - רובע בלם
+            - מעלית סנטה ז'וסטה
+            """, 4.5),
+        ]
     }
 }
 #endif

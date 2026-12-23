@@ -230,5 +230,8 @@ import Testing
 
     @Test func direction() {
         #expect(Markdown.isRightToLeft("**שלום** world") && !Markdown.isRightToLeft("1. hello שלום") && !Markdown.isRightToLeft("123"))
+        #expect(Markdown.isRightToLeft(Markdown.parse("> שלום\n> hello")))
+        #expect(Markdown.isRightToLeft(Markdown.parse("| עיר | City |\n|---|---|\n| חיפה | Haifa |")))
+        #expect(!Markdown.isRightToLeft(Markdown.parse("| City | עיר |\n|---|---|\n| Haifa | חיפה |")))
     }
 }

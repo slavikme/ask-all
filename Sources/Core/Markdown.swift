@@ -140,6 +140,20 @@ enum Markdown {
         return false
     }
 
+    /// The direction of a quote or table as a whole: that of its first text.
+    static func isRightToLeft(_ blocks: [MarkdownBlock]) -> Bool {
+        for block in blocks {
+            switch block {
+            case .heading(_, let text), .paragraph(let text): return isRightToLeft(text)
+            case .list(let items): return isRightToLeft(items.first?.text ?? "")
+            case .quote(let inner): return isRightToLeft(inner)
+            case .table(let header, let rows): return isRightToLeft((header + rows.joined()).joined(separator: " "))
+            case .code, .rule: continue
+            }
+        }
+        return false
+    }
+
     private static func fenceMark(_ line: String) -> String? {
         for mark in ["`", "~"] where line.hasPrefix(String(repeating: mark, count: 3)) {
             let run = String(line.prefix { String($0) == mark })
