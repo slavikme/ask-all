@@ -3,8 +3,8 @@
 A Spotlight-style prompt for macOS. One key opens it, one prompt goes to every AI
 provider you have switched on, and the answers stream side by side.
 
-"AskAll" is a working name. Changing it means editing two build settings in
-`project.yml` and one file, `Sources/Core/Branding.swift`.
+"AskAll" is a working name. Changing it means editing three build settings in
+`project.yml`, and `Sources/Core/Branding.swift` for the settings folder.
 
 ## What decided the design
 
@@ -82,6 +82,10 @@ While the settings file is invalid the settings window won't overwrite it.
 - **Panel:** a non-activating `NSPanel`, so the current app keeps its place. It joins
   all Spaces, including full-screen ones. Enter sends, Shift-Enter adds a line, Esc
   hides. Answers keep streaming while it is hidden.
+- **Look:** three pieces of Liquid Glass: the prompt bar, a shelf with providers and
+  tools, and a tray for the answers. The bar never moves. Cards are nearly opaque, since
+  glass is for controls and answers have to be readable. Light runs around the bar while
+  answers arrive, unless Reduce Motion is on.
 - **Main input:** asks everyone, or follows up with everyone once cards exist. `@grok`
   at the start targets one provider. An unknown name warns before anything is sent.
 - **Cards:** 420 pt wide, scrolled by trackpad or by dragging a header.
