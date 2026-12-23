@@ -97,7 +97,7 @@ private struct ProvidersPane: View {
         .onAppear {
             model.checkReadiness()
             if selection == nil {
-                selection = (model.settings.enabledProviders.first { !model.store.isApproved($0) } ?? model.settings.providers.first)?.id
+                selection = (model.settings.enabledProviders.first { !model.isApproved($0) } ?? model.settings.providers.first)?.id
             }
         }
         .sheet(item: $draft) { ProviderEditor(draft: $0, model: model) { selection = $0 } }
@@ -124,7 +124,7 @@ struct ReadinessLabel: View {
     var model: AppModel
 
     private var status: (String, Color) {
-        if !model.store.isApproved(provider) { return ("Needs your approval", .orange) }
+        if !model.isApproved(provider) { return ("Needs your approval", .orange) }
         return switch model.readiness[provider.id] {
         case .ready(let text): (text, .green)
         case .signedOut: ("Not signed in", .orange)
@@ -237,7 +237,7 @@ private struct ProviderDetail: View {
     }
 
     @ViewBuilder private func approval(_ summary: String) -> some View {
-        let isApproved = model.store.isApproved(provider)
+        let isApproved = model.isApproved(provider)
         VStack(alignment: .leading, spacing: 8) {
             Label {
                 Text(isApproved ? "You allowed this" : "Check this before you allow it").fontWeight(.medium)

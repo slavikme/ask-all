@@ -54,11 +54,20 @@ final class AppModel {
         store.onChange = { [weak self] in self?.storeChanged() }
     }
 
+    /// Reading `state` lets a view that shows this notice when it changes. The store itself isn't observed.
+    func isApproved(_ provider: ProviderConfig) -> Bool {
+        _ = state
+        return store.isApproved(provider)
+    }
+
     private func storeChanged() {
+        let before = settings.providers.map(\.approvalFingerprint)
         settings = store.settings
         settingsProblem = store.problem
         state = store.state
         for thread in threads { refresh(thread) }
+        // A provider may have been added or changed in the file while its status is on screen.
+        if !readiness.isEmpty, settings.providers.map(\.approvalFingerprint) != before { checkReadiness() }
         settingsChanged()
     }
 

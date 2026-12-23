@@ -12,7 +12,7 @@ jobs:
     name: Test on ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix: { runner: [macos-26, xcode-27] }  # The oldest supported system, and the newest.
+      matrix: { runner: [macos-26-intel, xcode-27] }  # The oldest supported system on Intel, and the newest on Apple silicon.
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:

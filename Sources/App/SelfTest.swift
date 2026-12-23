@@ -138,7 +138,10 @@ enum SelfTest {
         check("a waiting message doesn't run a command changed since", await wait {
             !model.isBusy && model.threads[0].failure?.kind == .needsApproval && !model.threads[0].messages.contains { $0.text.contains("unapproved command ran") }
         })
+        var redraws = 0
+        withObservationTracking { _ = model.isApproved(store.settings.providers[0]) } onChange: { MainActor.assumeIsolated { redraws += 1 } }
         store.settings.providers.forEach(store.approve)
+        check("allowing a command updates its label", redraws == 1 && model.isApproved(store.settings.providers[0]))
         try store.update { $0.providers[0].enabled = false }
         let count = model.threads[0].messages.count
         model.retry(model.threads[0])
