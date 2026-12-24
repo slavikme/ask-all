@@ -64,7 +64,6 @@ func draw(scale: CGFloat) -> NSBitmapImageRep {
     let rounded = NSFont.systemFont(ofSize: 27, weight: .bold)
     text("One question, every AI", NSFont(descriptor: rounded.fontDescriptor.withDesign(.rounded)!, size: 27)!, 1, y: 366)
     text("Drag AskAll into Applications", .systemFont(ofSize: 14, weight: .medium), 0.72, y: 340)
-    text("First launch: System Settings  ›  Privacy & Security  ›  Open Anyway", .systemFont(ofSize: 11.5, weight: .medium), 0.62, y: 36)
     let image = NSBitmapImageRep(cgImage: c.makeImage()!)
     image.size = size
     return image

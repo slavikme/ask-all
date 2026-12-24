@@ -160,13 +160,15 @@ For maintainers.
 1. Set `MARKETING_VERSION` in `project.yml`, raise `CURRENT_PROJECT_VERSION`, and run
    `xcodegen generate`.
 2. In `CHANGELOG.md`, move "Unreleased" under the new version and date.
-3. Run `Scripts/test.sh`, `Scripts/self-test.sh` and `Scripts/make-dmg.sh`.
+3. Run `Scripts/test.sh` and `Scripts/self-test.sh`, then build the signed and notarized disk image:
+   `SIGN_IDENTITY="Developer ID Application" NOTARY_PROFILE=notary Scripts/make-dmg.sh`.
 4. Open the disk image, look at its window, and start the app from it.
 5. Commit, tag `v` and the version, and push both.
 6. Make a GitHub release from the tag and attach `build/AskAll-<version>.dmg` and its `.sha256`.
 
-With a Developer ID certificate, set `SIGN_IDENTITY` for `make-dmg.sh` and notarize the image
-before publishing it. Without one, people have to allow the first launch by hand.
+Step 3 needs a paid Apple developer account, a Developer ID Application certificate, and a login saved
+once with `xcrun notarytool store-credentials notary`. The certificate shows its owner's name to anyone
+who looks. Without these settings the image is signed ad-hoc, and macOS stops the first launch.
 
 The disk image's window is made by the three files in `Scripts/dmg`: `background.swift` draws the
 picture, and `layout.py` writes the `.DS_Store` that holds the window's size and the icons' places,

@@ -27,8 +27,14 @@ makers.
 
 ## Check a download
 
-Releases are not notarized by Apple. Every release has a `.sha256` file. With both files in the
-same folder:
+Releases from 1.0.1 on are signed with a Developer ID and notarized by Apple. macOS checks this when you
+open the app, and you can check it yourself:
+
+```bash
+spctl --assess --type execute --verbose /Applications/AskAll.app
+```
+
+Every release also has a `.sha256` file. With both files in the same folder:
 
 ```bash
 shasum -a 256 -c AskAll-*.dmg.sha256

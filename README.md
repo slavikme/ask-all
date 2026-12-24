@@ -13,7 +13,7 @@
   <a href="#install"><img alt="Apple silicon and Intel" src="https://img.shields.io/badge/Mac-Apple%20silicon%20%7C%20Intel-555"></a>
   <a href="docs/ARCHITECTURE.md"><img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white"></a>
   <a href="docs/ARCHITECTURE.md"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-4CD4A9"></a>
-  <a href="#the-first-launch"><img alt="Not notarized yet" src="https://img.shields.io/badge/notarized-not%20yet-FFB347"></a>
+  <a href="#install"><img alt="Notarized by Apple" src="https://img.shields.io/badge/notarized-by%20Apple-4CD4A9?logo=apple"></a>
   <br>
   <a href="https://github.com/slavikme/ask-all/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/slavikme/ask-all"></a>
   <a href="https://github.com/slavikme/ask-all/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/slavikme/ask-all"></a>
@@ -105,23 +105,14 @@ Needs macOS 26 or later, on Apple silicon or Intel.
 
 1. Download the `.dmg` from the [latest release](https://github.com/slavikme/ask-all/releases/latest).
 2. Open it and drag AskAll into Applications.
-3. Allow the first launch, as described next.
+3. Open AskAll. The first time, macOS asks whether to open an app from the internet. Choose **Open**.
 
-### The first launch
-
-Releases are not notarized by Apple yet, because that needs a paid developer account. So macOS stops
-the first launch and says it can't check the app. To allow it:
-
-1. Open AskAll once and close the message with **Done**.
-2. Go to **System Settings › Privacy & Security**, scroll down, and choose **Open Anyway**.
-
-This is needed once for each version. Leave Gatekeeper itself switched on. If you prefer not to
-trust a download, compare its [checksum](SECURITY.md#check-a-download) or build the app yourself.
+Releases are signed with a Developer ID and notarized by Apple. You can also
+[check a download](SECURITY.md#check-a-download) or build the app yourself.
 
 ### Build it yourself
 
-With Xcode 26 or later, this builds the app and puts it in `~/Applications`. An app built on your own
-Mac opens without the extra steps.
+With Xcode 26 or later, this builds the app and puts it in `~/Applications`.
 
 ```bash
 git clone https://github.com/slavikme/ask-all.git && cd ask-all && Scripts/install.sh

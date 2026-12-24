@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-24
+
+### Changed
+
+- Signed with a Developer ID and notarized by Apple, so macOS opens the app without a warning
+
 ## [1.0.0] - 2026-12-23
 
 First public version.
@@ -22,5 +28,6 @@ First public version.
 - A plain JSON settings file with a schema, reloaded live
 - A disk image for Apple silicon and Intel
 
-[Unreleased]: https://github.com/slavikme/ask-all/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/slavikme/ask-all/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/slavikme/ask-all/releases/tag/v1.0.1
 [1.0.0]: https://github.com/slavikme/ask-all/releases/tag/v1.0.0
